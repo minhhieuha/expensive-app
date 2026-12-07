@@ -1,7 +1,10 @@
 <div class="transaction-page">
   <div class="page-header">
     <h2>Sổ giao dịch</h2>
-    <a routerLink="/transactions/new" class="btn btn-primary">+ Ghi chép mới</a>
+    <div class="header-actions">
+      <button type="button" (click)="exportCSV()" class="btn btn-secondary">Xuất CSV</button>
+      <a routerLink="/transactions/new" class="btn btn-primary">+ Ghi chép mới</a>
+    </div>
   </div>
 
   @if (errorMsg()) {

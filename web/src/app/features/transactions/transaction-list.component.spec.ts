@@ -43,6 +43,7 @@ describe('TransactionListComponent', () => {
     mockTxService = {
       getTransactions: vi.fn().mockReturnValue(of(mockPaginated)),
       deleteTransaction: vi.fn().mockReturnValue(of(undefined)),
+      getExportUrl: vi.fn().mockReturnValue('/api/transactions/export?type=expense'),
     };
 
     mockCatService = {
@@ -91,5 +92,20 @@ describe('TransactionListComponent', () => {
     expect(component.filterType).toBe('');
     expect(component.currentPage).toBe(1);
     expect(mockTxService.getTransactions).toHaveBeenCalled();
+  });
+
+  it('triggers CSV export with current filter params', () => {
+    component.filterType = 'expense';
+    component.filterQuery = 'cà phê';
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+
+    component.exportCSV();
+
+    expect(mockTxService.getExportUrl).toHaveBeenCalledWith({
+      type: 'expense',
+      q: 'cà phê',
+    });
+    expect(clickSpy).toHaveBeenCalled();
+    clickSpy.mockRestore();
   });
 });

@@ -31,6 +31,7 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 
 	mux.Handle("GET /api/transactions", wrap(h.handleList))
 	mux.Handle("POST /api/transactions", wrap(h.handleCreate))
+	mux.Handle("GET /api/transactions/export", wrap(h.handleExport))
 	mux.Handle("GET /api/transactions/{id}", wrap(h.handleGet))
 	mux.Handle("PATCH /api/transactions/{id}", wrap(h.handleUpdate))
 	mux.Handle("DELETE /api/transactions/{id}", wrap(h.handleDelete))
@@ -198,4 +199,33 @@ func (h *Handler) handleDelete(w http.ResponseWriter, r *http.Request) {
 	}
 
 	httpx.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
+func (h *Handler) handleExport(w http.ResponseWriter, r *http.Request) {
+	userID := httpx.UserID(r.Context())
+	if userID == 0 {
+		httpx.WriteError(w, http.StatusUnauthorized, "unauthenticated", "Chưa đăng nhập", nil)
+		return
+	}
+
+	q := r.URL.Query()
+	f := Filter{
+		From:  q.Get("from"),
+		To:    q.Get("to"),
+		Type:  q.Get("type"),
+		Query: q.Get("q"),
+	}
+	if catStr := q.Get("category_id"); catStr != "" {
+		if catID, err := strconv.ParseInt(catStr, 10, 64); err == nil && catID > 0 {
+			f.CategoryID = &catID
+		}
+	}
+
+	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="transactions.csv"`)
+
+	if err := h.service.Export(r.Context(), userID, f, w); err != nil {
+		// Headers already sent; log only — cannot change status code at this point
+		_ = err
+	}
 }

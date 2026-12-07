@@ -58,4 +58,17 @@ export class TransactionService {
   deleteTransaction(id: number): Observable<void> {
     return this.http.delete<void>(`/api/transactions/${id}`);
   }
+
+  getExportUrl(filter?: TransactionFilter): string {
+    const search = new URLSearchParams();
+    if (filter) {
+      if (filter.from) search.set('from', filter.from);
+      if (filter.to) search.set('to', filter.to);
+      if (filter.type) search.set('type', filter.type);
+      if (filter.category_id) search.set('category_id', filter.category_id.toString());
+      if (filter.q) search.set('q', filter.q);
+    }
+    const qs = search.toString();
+    return qs ? `/api/transactions/export?${qs}` : '/api/transactions/export';
+  }
 }
