@@ -90,14 +90,10 @@ export class TransactionListComponent implements OnInit {
     this.errorMsg.set(null);
 
     const f: TransactionFilter = {
+      ...this.buildFilterParams(),
       page: this.currentPage,
       page_size: this.pageSize,
     };
-    if (this.filterFrom) f.from = this.filterFrom;
-    if (this.filterTo) f.to = this.filterTo;
-    if (this.filterType) f.type = this.filterType;
-    if (this.filterCategoryId) f.category_id = Number(this.filterCategoryId);
-    if (this.filterQuery.trim()) f.q = this.filterQuery.trim();
 
     this.txService.getTransactions(f).subscribe({
       next: (res) => {
@@ -109,6 +105,26 @@ export class TransactionListComponent implements OnInit {
         this.errorMsg.set(err.error?.error?.message || 'Không thể tải danh sách giao dịch');
       },
     });
+  }
+
+  private buildFilterParams(): TransactionFilter {
+    const f: TransactionFilter = {};
+    if (this.filterFrom) f.from = this.filterFrom;
+    if (this.filterTo) f.to = this.filterTo;
+    if (this.filterType) f.type = this.filterType;
+    if (this.filterCategoryId) f.category_id = Number(this.filterCategoryId);
+    if (this.filterQuery.trim()) f.q = this.filterQuery.trim();
+    return f;
+  }
+
+  exportCSV(): void {
+    const url = this.txService.getExportUrl(this.buildFilterParams());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'transactions.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   }
 
   get totalPages(): number {

@@ -3,6 +3,7 @@ package transaction
 import (
 	"context"
 	"fmt"
+	"io"
 	"strings"
 	"time"
 )
@@ -165,4 +166,31 @@ func (s *Service) Update(ctx context.Context, userID int64, id int64, in UpdateI
 
 func (s *Service) Delete(ctx context.Context, userID int64, id int64) error {
 	return s.repo.Delete(ctx, userID, id)
+}
+
+func (s *Service) Export(ctx context.Context, userID int64, f Filter, w io.Writer) error {
+	f.Type = strings.TrimSpace(f.Type)
+	if f.Type != "" && f.Type != "expense" && f.Type != "income" {
+		return fmt.Errorf("%w: type phải là 'expense' hoặc 'income'", ErrValidationFailed)
+	}
+
+	f.From = strings.TrimSpace(f.From)
+	if f.From != "" {
+		if err := validateDate(f.From); err != nil {
+			return err
+		}
+	}
+
+	f.To = strings.TrimSpace(f.To)
+	if f.To != "" {
+		if err := validateDate(f.To); err != nil {
+			return err
+		}
+	}
+
+	items, err := s.repo.ListAll(ctx, userID, f)
+	if err != nil {
+		return err
+	}
+	return WriteCSV(w, items)
 }
