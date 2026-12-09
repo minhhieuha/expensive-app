@@ -1,24 +1,67 @@
 <header class="app-header">
   <div class="header-content">
     <a routerLink="/" class="brand-logo">
-      <span class="logo-icon">💰</span> Expense App
+      <span class="logo-badge">₫</span>
+      <span class="logo-text">Expense App</span>
     </a>
-    <nav class="nav-links">
+
+    <nav class="nav-desktop">
       @if (authService.currentUser(); as user) {
-        <a routerLink="/" class="nav-link">Tổng quan</a>
-        <a routerLink="/transactions" class="nav-link">Giao dịch</a>
-        <a routerLink="/categories" class="nav-link">Danh mục</a>
-        <a routerLink="/budgets" class="nav-link">Ngân sách</a>
-        <span class="user-email">{{ user.email }}</span>
-        <button type="button" class="logout-btn" (click)="logout()">Đăng xuất</button>
+        <div class="nav-pills">
+          <a
+            routerLink="/"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="nav-link"
+            >Tổng quan</a
+          >
+          <a routerLink="/transactions" routerLinkActive="active" class="nav-link">Giao dịch</a>
+          <a routerLink="/budgets" routerLinkActive="active" class="nav-link">Ngân sách</a>
+          <a routerLink="/categories" routerLinkActive="active" class="nav-link">Danh mục</a>
+        </div>
+        <div class="user-menu">
+          <span class="user-email" [title]="user.email">{{ user.email }}</span>
+          <button type="button" class="logout-btn" (click)="logout()">Đăng xuất</button>
+        </div>
       } @else {
-        <a routerLink="/login" class="nav-link">Đăng nhập</a>
-        <a routerLink="/register" class="nav-link nav-btn">Đăng ký</a>
+        <div class="auth-actions">
+          <a routerLink="/login" routerLinkActive="active" class="nav-link">Đăng nhập</a>
+          <a routerLink="/register" class="btn btn-primary btn-sm">Đăng ký</a>
+        </div>
       }
     </nav>
   </div>
 </header>
 
-<main class="main-content">
+<main class="main-content" [class.has-bottom-nav]="authService.currentUser() !== null">
   <router-outlet />
 </main>
+
+@if (authService.currentUser()) {
+  <nav class="mobile-bottom-nav" aria-label="Điều hướng chính">
+    <a
+      routerLink="/"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="bottom-nav-item"
+    >
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Tổng quan</span>
+    </a>
+    <a routerLink="/transactions" routerLinkActive="active" class="bottom-nav-item">
+      <span class="nav-icon">📄</span>
+      <span class="nav-label">Giao dịch</span>
+    </a>
+    <a routerLink="/transactions/new" class="bottom-nav-fab" aria-label="Ghi chép mới">
+      <span>+</span>
+    </a>
+    <a routerLink="/budgets" routerLinkActive="active" class="bottom-nav-item">
+      <span class="nav-icon">🎯</span>
+      <span class="nav-label">Ngân sách</span>
+    </a>
+    <a routerLink="/categories" routerLinkActive="active" class="bottom-nav-item">
+      <span class="nav-icon">🏷️</span>
+      <span class="nav-label">Danh mục</span>
+    </a>
+  </nav>
+}

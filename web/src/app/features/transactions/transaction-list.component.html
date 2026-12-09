@@ -145,6 +145,47 @@
         </table>
       </div>
 
+      <!-- Mobile Card List (< 768px) -->
+      <div class="tx-mobile-list">
+        @for (tx of paginatedData().items; track tx.id) {
+          <div class="tx-mobile-card">
+            <div class="tx-mobile-top">
+              <div class="tx-mobile-cat-wrap">
+                <span
+                  class="badge"
+                  [class.badge-expense]="tx.type === 'expense'"
+                  [class.badge-income]="tx.type === 'income'"
+                >
+                  {{ tx.type === 'expense' ? 'Chi' : 'Thu' }}
+                </span>
+                <span class="tx-cat">{{ tx.category_name || 'Danh mục #' + tx.category_id }}</span>
+              </div>
+              <span
+                class="tx-amount"
+                [class.text-expense]="tx.type === 'expense'"
+                [class.text-income]="tx.type === 'income'"
+              >
+                {{ tx.type === 'expense' ? '-' : '+' }}{{ tx.amount | money }}
+              </span>
+            </div>
+            <div class="tx-mobile-mid">
+              <span class="tx-date">{{ tx.occurred_on }}</span>
+              @if (tx.note) {
+                <span class="tx-mobile-note">{{ tx.note }}</span>
+              }
+            </div>
+            <div class="tx-mobile-actions">
+              <a [routerLink]="['/transactions', tx.id, 'edit']" class="btn btn-sm btn-outline">
+                Sửa
+              </a>
+              <button type="button" (click)="deleteTransaction(tx)" class="btn btn-sm btn-outline">
+                Xóa
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
       <!-- Phân trang -->
       <div class="pagination-bar">
         <div class="pagination-info">
