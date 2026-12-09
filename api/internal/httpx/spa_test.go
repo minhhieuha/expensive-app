@@ -29,6 +29,7 @@ func TestRegisterSPA(t *testing.T) {
 		path       string
 		wantStatus int
 		wantBody   string
+		wantAllow  string
 	}{
 		{
 			name:       "serves_existing_static_file",
@@ -58,6 +59,21 @@ func TestRegisterSPA(t *testing.T) {
 			wantStatus: http.StatusOK,
 			wantBody:   `"status":"ok"`,
 		},
+		{
+			name:       "health_method_mismatch_uses_api_response_instead_of_spa_fallback",
+			method:     http.MethodPost,
+			path:       "/api/health",
+			wantStatus: http.StatusMethodNotAllowed,
+			wantBody:   `"code":"method_not_allowed"`,
+			wantAllow:  "GET, HEAD",
+		},
+		{
+			name:       "unknown_api_post_remains_404",
+			method:     http.MethodPost,
+			path:       "/api/unknown",
+			wantStatus: http.StatusNotFound,
+			wantBody:   `"code":"not_found"`,
+		},
 	}
 
 	for _, tc := range tests {
@@ -71,6 +87,9 @@ func TestRegisterSPA(t *testing.T) {
 			}
 			if !strings.Contains(rec.Body.String(), tc.wantBody) {
 				t.Errorf("expected body to contain %q, got %q", tc.wantBody, rec.Body.String())
+			}
+			if tc.wantAllow != "" && rec.Header().Get("Allow") != tc.wantAllow {
+				t.Errorf("expected Allow %q, got %q", tc.wantAllow, rec.Header().Get("Allow"))
 			}
 		})
 	}
