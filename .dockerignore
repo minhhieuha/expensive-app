@@ -1,0 +1,14 @@
+.git
+.github
+api/data
+api/server.exe
+web/node_modules
+web/dist
+web/.angular
+e2e/node_modules
+e2e/test-results
+e2e/playwright-report
+*.db
+*.db-wal
+*.db-shm
+.env

@@ -16,6 +16,7 @@ export default defineConfig({
     cwd: '../api',
     env: {
       PORT: PORT,
+      COOKIE_SECURE: 'false',
     },
     url: `http://127.0.0.1:${PORT}/api/health`,
     reuseExistingServer: false,

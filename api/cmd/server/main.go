@@ -89,6 +89,8 @@ func main() {
 	reportHandler := report.NewHandler(reportService, requireAuthMid)
 	reportHandler.RegisterRoutes(mux)
 
+	httpx.RegisterSPA(mux, cfg.StaticDir)
+
 	handler := httpx.Chain(
 		mux,
 		httpx.Recovery,
