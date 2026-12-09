@@ -165,7 +165,7 @@ func TestSecurityHeaders(t *testing.T) {
 	}{
 		{"X-Content-Type-Options", "nosniff"},
 		{"Referrer-Policy", "same-origin"},
-		{"Content-Security-Policy", "default-src 'self'"},
+		{"Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'"},
 	}
 	for _, tt := range tests {
 		if got := rec.Header().Get(tt.header); got != tt.expected {
