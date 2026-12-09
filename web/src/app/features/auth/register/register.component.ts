@@ -79,51 +79,67 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
   `,
   styles: [`
     .auth-card {
-      max-width: 400px;
-      margin: 3rem auto;
+      max-width: 420px;
+      margin: 2.5rem auto;
       padding: 2rem;
-      border: 1px solid #e0e0e0;
-      border-radius: 8px;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
     }
-    h2 { margin-top: 0; text-align: center; }
+    h2 { margin: 0 0 1.5rem; text-align: center; font-size: 1.4rem; color: var(--text-primary); }
     .error-alert {
-      background-color: #ffebee;
-      color: #c62828;
-      padding: 0.75rem;
-      border-radius: 4px;
+      background-color: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
       margin-bottom: 1rem;
       font-size: 0.9rem;
     }
     .form-group {
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.15rem;
       display: flex;
       flex-direction: column;
+      gap: 0.35rem;
     }
-    label { font-weight: 500; margin-bottom: 0.25rem; }
+    label { font-size: 0.88rem; font-weight: 600; color: var(--text-secondary); }
     input {
-      padding: 0.5rem;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      font-size: 1rem;
+      min-height: 44px;
+      padding: 0.55rem 0.85rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
     }
     .field-error {
-      color: #c62828;
+      color: var(--expense);
       font-size: 0.8rem;
-      margin-top: 0.25rem;
     }
     button {
       width: 100%;
+      min-height: 44px;
       padding: 0.75rem;
-      background-color: #2e7d32;
+      background-color: var(--primary);
       color: #fff;
       border: none;
-      border-radius: 4px;
-      font-size: 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 600;
       cursor: pointer;
     }
-    button:disabled { background-color: #a5d6a7; cursor: not-allowed; }
-    .switch-link { text-align: center; margin-top: 1rem; font-size: 0.9rem; }
+    button:hover:not(:disabled) { background-color: var(--primary-hover); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .switch-link { text-align: center; margin: 1.25rem 0 0; font-size: 0.9rem; color: var(--text-secondary); }
+    .switch-link a { color: var(--primary); font-weight: 600; text-decoration: none; }
+    @media (max-width: 480px) {
+      .auth-card { margin: 1.25rem auto; padding: 1.5rem 1.25rem; }
+    }
   `],
 })
 export class RegisterComponent {

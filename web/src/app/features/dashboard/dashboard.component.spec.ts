@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { DashboardComponent } from './dashboard.component';
 import { ReportService } from '../../core/services/report.service';
 import { AuthService } from '../../core/auth/auth.service';
@@ -85,5 +85,26 @@ describe('DashboardComponent', () => {
 
     expect(mockReportService.getSummary).toHaveBeenCalledWith('2026-10');
     expect(mockReportService.getByCategory).toHaveBeenCalledWith('2026-10');
+  });
+
+  it('renders canvases after async data finishes loading', () => {
+    const summary$ = new Subject<ReportSummary>();
+    const byCat$ = new Subject<CategoryReportItem[]>();
+    const trend$ = new Subject<TrendItem[]>();
+
+    mockReportService.getSummary = vi.fn().mockReturnValue(summary$.asObservable());
+    mockReportService.getByCategory = vi.fn().mockReturnValue(byCat$.asObservable());
+    mockReportService.getTrend = vi.fn().mockReturnValue(trend$.asObservable());
+
+    component.loadData();
+    expect(component.loading()).toBe(true);
+
+    summary$.next(mockSummary);
+    byCat$.next(mockByCat);
+    trend$.next(mockTrend);
+
+    expect(component.loading()).toBe(false);
+    expect(component.categoryCanvasRef?.nativeElement).toBeTruthy();
+    expect(component.trendCanvasRef?.nativeElement).toBeTruthy();
   });
 });

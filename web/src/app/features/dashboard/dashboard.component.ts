@@ -3,6 +3,7 @@ import {
   OnInit,
   AfterViewInit,
   OnDestroy,
+  ChangeDetectorRef,
   ElementRef,
   ViewChild,
   inject,
@@ -29,12 +30,14 @@ Chart.register(...registerables);
 export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly authService = inject(AuthService);
   private readonly reportService = inject(ReportService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   @ViewChild('categoryCanvas') categoryCanvasRef?: ElementRef<HTMLCanvasElement>;
   @ViewChild('trendCanvas') trendCanvasRef?: ElementRef<HTMLCanvasElement>;
 
   private categoryChart?: Chart;
   private trendChart?: Chart;
+  private viewReady = false;
 
   selectedMonth = this.currentMonthStr();
   readonly loading = signal<boolean>(false);
@@ -60,7 +63,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    this.viewReady = true;
     this.renderCharts();
+  }
+
+  hasTrendData(): boolean {
+    return this.trend().some((t) => t.total_income > 0 || t.total_expense > 0);
   }
 
   ngOnDestroy(): void {
@@ -80,7 +88,10 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       completed++;
       if (completed >= 3) {
         this.loading.set(false);
-        this.renderCharts();
+        if (this.viewReady) {
+          this.cdr.detectChanges();
+          this.renderCharts();
+        }
       }
     };
 
@@ -138,8 +149,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         const labels = this.byCategory().map((c) => c.category_name);
         const data = this.byCategory().map((c) => c.amount);
         const bgColors = [
-          '#ef4444', '#f97316', '#f59e0b', '#10b981', '#06b6d4',
-          '#3b82f6', '#6366f1', '#8b5cf6', '#ec4899', '#64748b',
+          '#0f766e', '#10b981', '#0ea5e9', '#6366f1', '#f59e0b',
+          '#f43f5e', '#8b5cf6', '#ec4899', '#14b8a6', '#64748b',
         ];
 
         this.categoryChart = new Chart(ctx, {
@@ -150,16 +161,22 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
               {
                 data,
                 backgroundColor: bgColors.slice(0, data.length),
-                borderWidth: 1,
+                borderColor: '#ffffff',
+                borderWidth: 2,
               },
             ],
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            cutout: '68%',
             plugins: {
               legend: {
                 position: 'bottom',
+                labels: {
+                  usePointStyle: true,
+                  padding: 16,
+                },
               },
             },
           },
@@ -184,12 +201,16 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
               {
                 label: 'Thu nhập',
                 data: incomeData,
-                backgroundColor: '#16a34a',
+                backgroundColor: '#10b981',
+                borderRadius: 6,
+                barPercentage: 0.65,
               },
               {
                 label: 'Chi phí',
                 data: expenseData,
-                backgroundColor: '#dc2626',
+                backgroundColor: '#f43f5e',
+                borderRadius: 6,
+                barPercentage: 0.65,
               },
             ],
           },
@@ -197,13 +218,22 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
             responsive: true,
             maintainAspectRatio: false,
             scales: {
+              x: {
+                grid: { display: false },
+              },
               y: {
                 beginAtZero: true,
+                border: { display: false },
+                grid: { color: '#f1f5f9' },
               },
             },
             plugins: {
               legend: {
                 position: 'top',
+                labels: {
+                  usePointStyle: true,
+                  padding: 16,
+                },
               },
             },
           },

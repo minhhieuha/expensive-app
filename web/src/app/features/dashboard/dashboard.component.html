@@ -23,7 +23,12 @@
   <!-- 3 Thẻ tóm tắt Thu / Chi / Số dư -->
   <div class="summary-cards">
     <div class="summary-card income-card">
-      <div class="card-icon">📈</div>
+      <div class="card-icon text-success">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="17 6 23 6 23 12" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
       <div class="card-content">
         <span class="card-label">Tổng thu nhập</span>
         <span class="card-value text-success">+{{ summary().total_income | money }}</span>
@@ -31,7 +36,12 @@
     </div>
 
     <div class="summary-card expense-card">
-      <div class="card-icon">📉</div>
+      <div class="card-icon text-expense">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 18 13.5 8.5 8.5 13.5 1 6" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="17 18 23 18 23 12" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
       <div class="card-content">
         <span class="card-label">Tổng chi phí</span>
         <span class="card-value text-expense">-{{ summary().total_expense | money }}</span>
@@ -39,7 +49,12 @@
     </div>
 
     <div class="summary-card balance-card">
-      <div class="card-icon">💰</div>
+      <div class="card-icon" style="color: var(--primary)">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="5" width="20" height="14" rx="2" />
+          <line x1="2" y1="10" x2="22" y2="10" />
+        </svg>
+      </div>
       <div class="card-content">
         <span class="card-label">Số dư ròng</span>
         <span
@@ -55,10 +70,10 @@
 
   <!-- Nút thao tác nhanh -->
   <div class="quick-links-bar">
-    <a routerLink="/transactions/new" class="btn btn-success">+ Ghi chép mới</a>
-    <a routerLink="/transactions" class="btn btn-primary">📖 Sổ giao dịch</a>
-    <a routerLink="/budgets" class="btn btn-warning">🎯 Ngân sách</a>
-    <a routerLink="/categories" class="btn btn-secondary">🏷️ Danh mục</a>
+    <a routerLink="/transactions/new" class="btn btn-primary">+ Ghi chép mới</a>
+    <a routerLink="/transactions" class="btn btn-outline">Sổ giao dịch</a>
+    <a routerLink="/budgets" class="btn btn-outline">Ngân sách</a>
+    <a routerLink="/categories" class="btn btn-outline">Danh mục</a>
   </div>
 
   @if (loading()) {
@@ -81,8 +96,8 @@
       <!-- Biểu đồ xu hướng 6 tháng -->
       <div class="card chart-card">
         <h3>Xu hướng thu chi 6 tháng</h3>
-        @if (trend().length === 0) {
-          <div class="state-empty">Chưa có dữ liệu xu hướng.</div>
+        @if (!hasTrendData()) {
+          <div class="state-empty">Chưa có dữ liệu thu chi trong 6 tháng gần đây.</div>
         } @else {
           <div class="chart-wrapper">
             <canvas #trendCanvas></canvas>
